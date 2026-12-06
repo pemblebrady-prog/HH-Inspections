@@ -30,7 +30,7 @@ export async function GET() {
   catch (e) { return NextResponse.json({ ok: false, error: e.message }, { status: 500 }); }
 }
 
-// Invite an inspector into my company. Body: { email, fullName }
+// Invite an inspector into my company. Body: { email, fullName, companyRole, sendEmail (default true) }
 export async function POST(req) {
   const c = await ctx(); if (c.error) return c.error;
   let b; try { b = await req.json(); } catch { return NextResponse.json({ ok: false, error: "Bad request" }, { status: 400 }); }
@@ -38,6 +38,7 @@ export async function POST(req) {
   const r = await invitePerson(c.db, {
     email: b.email, fullName: b.fullName, companyRole, companyId: c.me.company_id,
     invitedBy: c.me.full_name || (c.me.company && c.me.company.name), origin: new URL(req.url).origin,
+    sendWelcome: b.sendEmail !== false,
   });
   if (!r.ok) return NextResponse.json({ ok: false, error: r.error }, { status: r.status || 400 });
   return NextResponse.json({ ok: true, emailed: r.emailed, team: await load(c.db, c.me.company_id) });

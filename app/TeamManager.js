@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 export default function TeamManager({ compact }) {
   const [team, setTeam] = useState(null);
   const [me, setMe] = useState(null);
-  const [form, setForm] = useState({ email: "", fullName: "", companyRole: "inspector" });
+  const BLANK = { email: "", fullName: "", companyRole: "inspector", sendEmail: true };
+  const [form, setForm] = useState(BLANK);
   const [owner, setOwner] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -24,8 +25,8 @@ export default function TeamManager({ compact }) {
       .then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }));
     setBusy(false);
     if (apply(d)) {
-      setMsg(d.emailed ? `Invited ${form.email}. They'll get an email to sign in.` : `Added ${form.email}. The email didn't send, so tell them to sign in at the portal with their email.`);
-      setForm({ email: "", fullName: "", companyRole: "inspector" });
+      setMsg(!form.sendEmail ? `Added ${form.email} without emailing them. They can sign in at the portal with their email whenever you're ready.` : d.emailed ? `Invited ${form.email}. They'll get an email to sign in.` : `Added ${form.email}. The email didn't send, so tell them to sign in at the portal with their email.`);
+      setForm(BLANK);
     }
   }
   async function toggle(p) {
@@ -58,9 +59,13 @@ export default function TeamManager({ compact }) {
             {form.companyRole === "office_manager" && <div className="hint">Office managers see company jobs and billing, invite inspectors, and can submit jobs.</div>}
           </div>
         )}
+        <label className="hint" style={{ display: "flex", gap: 8, alignItems: "center", margin: "0 0 14px" }}>
+          <input type="checkbox" checked={form.sendEmail} onChange={(e) => setForm((s) => ({ ...s, sendEmail: e.target.checked }))} style={{ width: "auto" }} />
+          Send them a welcome email
+        </label>
         {err && <p className="err">{err}</p>}
         {msg && <p className="ok-msg">{msg}</p>}
-        <button className="btn ghost" type="submit" disabled={busy}>{busy ? "Inviting…" : form.companyRole === "office_manager" ? "Invite office manager" : "Invite inspector"}</button>
+        <button className="btn ghost" type="submit" disabled={busy}>{busy ? (form.sendEmail ? "Inviting…" : "Adding…") : !form.sendEmail ? (form.companyRole === "office_manager" ? "Add office manager without emailing" : "Add inspector without emailing") : form.companyRole === "office_manager" ? "Invite office manager" : "Invite inspector"}</button>
       </form>
 
       {team && team.length > 0 && (
