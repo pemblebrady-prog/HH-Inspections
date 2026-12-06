@@ -34,7 +34,7 @@ Working reference for House & Home's portal: what the rules say for the things i
 | **Skirting** | Weather-resistant. **Wood skirting within 6 inches of the ground must be pressure-treated (AWPA U1, Use Category 4A) or naturally decay- and termite-resistant**, so non-treated wood skirting near the ground is a deficiency. Must not be attached in a way that stops the siding from expanding and contracting. | 24 CFR 3285.504 |
 | **Crawlspace ventilation** | With skirting: at least 1 sq ft of net vent area for every 150 sq ft of floor area, or 1 sq ft per 1,500 sq ft where a 6-mil vapor retarder covers the ground under the whole home. | 24 CFR 3285.505 |
 | **Crawlspace access** | At least one opening at least 18 in wide by 24 in high and at least 3 sq ft, located so the utility connections under the home can be reached. | 24 CFR 3285.505(e) |
-| **Attached structures** | A site-built, self-supported garage or carport is an add-on that doesn't affect the home's HUD compliance. A structure that leans on the home needs the manufacturer to have designed the home for that load. Arizona requires a permit for attached accessory structures. | 24 CFR 3280.212(h), 3280.213(f); AZ R4-34-801, -805 |
+| **Attached structures** | A site-built, self-supported garage or carport is an add-on that doesn't affect the home's HUD compliance. A structure that leans on the home needs the manufacturer to have designed the home for that load. Arizona requires a permit for attached accessory structures. Letters cite 3285.903 (part (c): each add-on or attached structure carries its own loads unless the home is designed for it). | 24 CFR 3285.903; 3280.212(h), 3280.213(f); AZ R4-34-801, -805 |
 
 ## Worked examples
 
@@ -55,7 +55,7 @@ Count per side ≈ (home length − 4 ft) ÷ spacing, rounded up, + 1. Example: 
 ## How this maps to the portal
 
 - **Letter wording** (lib/letterContent.js) already cites: tie-downs 3285.401, grading 3285.203, piers 3285.310, skirting and venting 3285.505, axles 7 CFR 3555.208.
-- **Fixed Dec 1**: the attached-structures wording cited 24 CFR 3285.801, which is actually hinged roofs and eaves (exterior close-up). The citation was removed; Ron can add the one he prefers.
+- **Fixed Dec 1**: the attached-structures wording cited 24 CFR 3285.801, which is actually hinged roofs and eaves (exterior close-up). The citation was removed. **Dec 6**: letters now use Ron's wording citing 24 CFR 3285.903.
 - **Ideas** *(not built)*: show "what to check" with these rules on each step of the inspector form; use length × width to show the required vent area and a rough tie-down count; flag non-treated wood skirting as a deficiency in the draft letter.
 
 ## Sources
