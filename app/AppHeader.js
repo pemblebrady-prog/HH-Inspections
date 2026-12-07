@@ -32,7 +32,6 @@ function roleNav(profile) {
     { href: "/admin/companies", label: "Companies" },
     { href: "/admin/engineer", label: "Engineers" },
     ...(profile.role === "admin" ? [{ href: "/admin/email", label: "Google & email" }] : []),
-    { href: "/tracker", label: "Old tracker" },
   ];
   if (profile.role === "engineer") return [{ href: "/admin/review", label: "Review queue" }, { href: "/", label: "Submit a job" }, { href: "/jobs", label: "My jobs" }, { href: "/admin/engineer", label: "My PE details" }];
   if (profile.role === "company_owner" || profile.role === "company_office") return [...(profile.role === "company_owner" ? [submit] : []), { ...jobs, label: "Company jobs" }, { href: "/team", label: "My team" }, { href: "/billing", label: "Billing" }, { href: "/notifications", label: "Notifications" }];
