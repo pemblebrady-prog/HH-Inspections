@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile, createAdminClient } from "../../../lib/supabase/server";
 import { isOffice } from "../../../lib/roles";
-import { receivables, BUCKETS } from "../../../lib/receivables";
+import { receivables, BUCKETS, filterReceivables } from "../../../lib/receivables";
 import AdminHeader from "../../AdminHeader";
 import ArActions from "./ArActions";
 
@@ -9,12 +9,23 @@ export const dynamic = "force-dynamic";
 const money = (c) => `$${(Number(c || 0) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // Accounts receivable (Nov 25): what each company owes, aged, with Charge now / Send reminder.
-export default async function Receivables() {
+export default async function Receivables({ searchParams }) {
   const profile = await getCurrentProfile();
   if (profile && !isOffice(profile)) redirect("/admin/review");
   const db = createAdminClient();
-  let data = null, err = null;
-  if (db) { try { data = await receivables(db); } catch (e) { err = e.message; } } else err = "Database isn't configured.";
+  let data = null, all = null, err = null, companyList = [];
+  const company = (searchParams && searchParams.company) || "";
+  const age = BUCKETS.some(([k]) => k === (searchParams && searchParams.age)) ? searchParams.age : "";
+  if (db) {
+    try {
+      all = await receivables(db);
+      data = filterReceivables(all, { company, age });
+      const { data: cos } = await db.from("companies").select("id, name, is_internal").eq("is_internal", false).order("name");
+      companyList = cos || [];
+    } catch (e) { err = e.message; }
+  } else err = "Database isn't configured.";
+  const filtered = Boolean(company || age);
+  const csvHref = "/api/admin/receivables" + (filtered ? "?" + new URLSearchParams({ ...(company ? { company } : {}), ...(age ? { age } : {}) }).toString() : "");
 
   return (
     <>
@@ -25,16 +36,37 @@ export default async function Receivables() {
             <h1 style={{ margin: 0 }}>Accounts receivable</h1>
             <p className="intro" style={{ margin: "6px 0 0" }}>What each company still owes: failed charges, pay-per-job jobs not charged yet, and unpaid re-inspection fees. Oldest first.</p>
           </div>
-          {data && data.count > 0 && <a className="btn ghost" href="/api/admin/receivables" style={{ textDecoration: "none" }}>Download CSV</a>}
+          {data && data.count > 0 && <a className="btn ghost" href={csvHref} style={{ textDecoration: "none" }}>Download CSV</a>}
         </div>
         {err && <p className="err">{err}</p>}
+        {all && (
+          <form method="get" action="/admin/receivables" className="report-filters" style={{ marginTop: 14 }}>
+            <label>Company
+              <select name="company" defaultValue={company}>
+                <option value="">All companies</option>
+                {companyList.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {all.companies.some((c) => !c.id) && <option value="none">No company</option>}
+              </select>
+            </label>
+            <label>Age
+              <select name="age" defaultValue={age}>
+                <option value="">All ages</option>
+                {BUCKETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
+            <div style={{ display: "flex", gap: 8, alignItems: "end" }}>
+              <button className="btn" type="submit">Show</button>
+              {filtered && <a className="btn ghost" href="/admin/receivables" style={{ textDecoration: "none" }}>Clear</a>}
+            </div>
+          </form>
+        )}
         {data && (
           <>
             <div className="card ar-totals">
               <div><span>Total owed</span><b style={data.totals.total ? { color: "var(--err)" } : undefined}>{money(data.totals.total)}</b></div>
               {BUCKETS.map(([k, label]) => <div key={k}><span>{label}</span><b>{money(data.totals[k])}</b></div>)}
             </div>
-            {data.count === 0 && <div className="card"><p className="intro" style={{ margin: 0 }}>Nothing owed. Every job and re-inspection fee is paid, waived or still in progress.</p></div>}
+            {data.count === 0 && <div className="card"><p className="intro" style={{ margin: 0 }}>{filtered ? "Nothing owed for this company and age." : "Nothing owed. Every job and re-inspection fee is paid, waived or still in progress."}</p></div>}
             {data.companies.map((c) => (
               <section className="card" key={c.id || "none"} style={{ marginTop: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
