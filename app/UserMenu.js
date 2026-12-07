@@ -1,9 +1,20 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { ViewAsPicker } from "./ViewAs";
 import { ROLE_LABEL, COMPANY_LABEL } from "../lib/roles";
 
 // Profile button (initials) with who you are and Sign out. Navigation lives in the ☰ menu.
 export default function UserMenu({ profile }) {
+  const ref = useRef(null);
+  // Close when you click or tap anywhere outside the menu, or press Esc.
+  useEffect(() => {
+    const close = () => { if (ref.current && ref.current.open) ref.current.open = false; };
+    const onDown = (e) => { if (ref.current && ref.current.open && !ref.current.contains(e.target)) close(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, []);
   if (!profile) return null;
   const name = profile.full_name || profile.email;
   const initials = (profile.full_name || profile.email || "?")
@@ -12,7 +23,7 @@ export default function UserMenu({ profile }) {
   // Staff who also have a role at House & Home, e.g. "Engineer · Inspector at House & Home".
   const extra = profile.site_role && profile.company_role && profile.company ? ` · ${COMPANY_LABEL[profile.company_role]} at ${profile.company.name}` : "";
   return (
-    <details className="usermenu">
+    <details className="usermenu" ref={ref}>
       <summary aria-label="Account"><span className="avatar">{initials}</span><span className="caret">▾</span></summary>
       <div className="usermenu-panel">
         <div className="um-who"><b>{name}</b><span>{profile.email}</span><span className="mono">{profile.viewingAs ? `Admin · previewing as ${roleLabel}` : roleLabel + extra}{profile.company && !profile.company.is_internal ? ` · ${profile.company.name}` : ""}</span></div>
