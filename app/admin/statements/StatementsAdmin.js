@@ -21,9 +21,17 @@ export default function StatementsAdmin() {
   }, []);
 
   async function send(month, label, onlyCompany) {
-    const who = onlyCompany ? (companies.find((c) => c.id === onlyCompany) || {}).name : "every company with jobs";
-    if (!window.confirm(`Email the ${label} statement to ${who}?`)) return;
     setBusy(true); setErr(""); setReport(null);
+    // Check first: list exactly who would get a statement, then ask.
+    const p = await fetch("/api/admin/statements/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ month, companyId: onlyCompany || undefined, preview: true }) })
+      .then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }));
+    if (!p.ok) { setBusy(false); setErr(p.error || "Couldn't check who gets it"); return; }
+    const going = p.companies.filter((c) => c.to);
+    const skipped = p.companies.filter((c) => c.skipped && c.skipped !== "no jobs");
+    if (!going.length) { setBusy(false); setErr(`No ${label} statements to send: ${onlyCompany ? "this company had no jobs that month or has no email on file" : "no company had jobs that month"}.`); return; }
+    const list = going.map((c) => `• ${c.company} (${c.jobs} job${c.jobs === 1 ? "" : "s"}): ${c.to.join(", ")}`).join("\n");
+    const extra = skipped.length ? `\n\nNot sent (no email on file): ${skipped.map((c) => c.company).join(", ")}` : "";
+    if (!window.confirm(`Email the ${label} statement to ${going.length} compan${going.length === 1 ? "y" : "ies"}?\n\n${list}${extra}`)) { setBusy(false); return; }
     const d = await fetch("/api/admin/statements/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ month, companyId: onlyCompany || undefined }) })
       .then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }));
     setBusy(false);

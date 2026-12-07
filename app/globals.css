@@ -491,3 +491,16 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left}
 .report-filters label{min-width:0}
 input[type="date"]{text-align:left;-webkit-padding-start:10px;padding-inline-start:10px}
 input[type="date"]::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
+/* Statement on a phone: one block per job instead of a six-column table that runs off the screen. */
+@media (max-width:640px){
+  .statement-card{padding:16px}
+  .statement-card .st-head td{display:block;text-align:left !important;width:100%}
+  .statement-card .st-head td + td{margin-top:10px}
+  .statement-card .st-jobs thead{display:none}
+  .statement-card .st-jobs,.statement-card .st-jobs tbody,.statement-card .st-jobs tr,.statement-card .st-jobs td{display:block;width:100%}
+  .statement-card .st-jobs tr{border-bottom:1px solid #e6e0d0;padding:10px 0}
+  .statement-card .st-jobs td{border:0 !important;padding:2px 0 !important;text-align:left !important}
+  .statement-card .st-jobs td.st-job{font-size:15px !important;margin-bottom:4px}
+  .statement-card .st-jobs td[data-label]::before{content:attr(data-label) ": ";color:#5c6b74}
+  .statement-card .st-totals{width:100%;min-width:0 !important;margin-left:0 !important}
+}
