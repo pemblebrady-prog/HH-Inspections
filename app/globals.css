@@ -484,3 +484,7 @@ html.embedded .shell { padding-top: 8px; padding-bottom: 24px; }
 .dash-list{list-style:none;margin:0;padding:0}
 .dash-list li{display:flex;flex-direction:column;padding:7px 0;border-top:1px solid var(--line)}
 .dash-list li:first-child{border-top:0}
+/* iPhone Safari: date boxes ignore their column width and overflow into the next box. Keep them inside. */
+input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:40px}
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
+.report-filters input,.report-filters select{width:100%;box-sizing:border-box;min-height:40px}
