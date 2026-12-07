@@ -95,7 +95,7 @@ function Success({ result, profile }) {
             )}
             {result.demo && (
               <p className="intro" style={{ maxWidth: "44ch", margin: "16px auto 0" }}>
-                Demo submission — kept out of the tracker and no email was sent.
+                Practice job: no charge and no email was sent.
                 {result.driveLink && <> The draft letter appears in this <a href={result.driveLink} target="_blank" rel="noreferrer">Drive folder</a> within about a minute.</>}
               </p>
             )}
